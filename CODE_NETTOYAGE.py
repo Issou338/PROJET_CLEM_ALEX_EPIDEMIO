@@ -46,4 +46,38 @@ def check_protein_missing(prot_str):
 
 print(df_h2['Total_Proteins'].apply(check_protein_missing).value_counts())
 
-#Harm
+##correction des erreurs et harmonisation
+
+def extract_protein_value(prot_str):
+        value = float(prot_str.split()[0])   # 'nan' donne un vrai NaN
+        if check_protein_format(prot_str):
+            value = value / 1000             # mg/dL -> g/dL
+        return value
+
+df_h2['Total_Proteins'] = df_h2['Total_Proteins'].apply(extract_protein_value)
+print(df_h2['Total_Proteins'].describe())
+print(df_h2['Total_Proteins'].isna().sum())   # on retrouve bien les 4 valeurs manquantes
+
+def harmonize_bilirubin(df):
+    df['Total_Bilirubin'] = df['Total_Bilirubin'] / 10
+    df['Direct_Bilirubin'] = df['Direct_Bilirubin'] / 10
+    return df
+
+df_h2 = harmonize_bilirubin(df_h2)
+print(df_h2.describe())
+
+#renommer les colonnes
+df_h2.rename(columns={'ALT': 'Alamine_Aminotransferase',
+                      'AST': 'Aspartate_Aminotransferase',
+                      'Result': 'Outcome'}, inplace=True)
+print(df_h2.head())
+
+#concqténer
+df_combined = pd.concat([df_h1, df_h2], ignore_index=True)
+print(df_combined.head())
+print(df_combined.shape)
+#suppr dublons
+print(df_combined.duplicated().value_counts())   # nombre de doublons avant suppression
+df_combined = df_combined.drop_duplicates()
+print(df_combined.head())
+
