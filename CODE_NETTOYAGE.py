@@ -3,7 +3,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
 from sklearn.impute import KNNImputer
-from sklearn.preprocessing import LabelEncoder, StandardScaler
+from sklearn.preprocessing import StandardScaler
 from imblearn.over_sampling import SMOTE
 
 # PARTIE 1 : DETECTION RAPIDE DEES ERREURS ET AFFICHAGE DES DONNEES
@@ -103,8 +103,27 @@ bilirubin_ok = check_bilirubin_consistency(df_combined) | df_combined['Total_Bil
 df_combined = df_combined[bilirubin_ok]
 print(df_combined.shape)
 
-#normalisation des données
-df_combined = pd.get_dummies(df_combined, columns=["gender"], dtype=int)
+#encodage des données
+df_combined = pd.get_dummies(df_combined, columns=['Gender'], dtype=int)
+
+df_combined['Age'] = df_combined['Age'].map({'<20 yo': 0, '21 to 40 yo': 1, '41 to 60 yo': 2,
+                                             '61 to 80 yo': 3, '>80 yo': 4})
+
+df_combined['Outcome'] = df_combined['Outcome'].replace(2, 0)
 print(df_combined.head())
 
+#Completion des valeurs manquantes
+na_columns = df_combined.columns[df_combined.isna().any()].tolist()
+print(na_columns)
+sns.heatmap(df_combined.isna(), cbar=False)
+plt.show()
 
+def data_imputation(df):
+    int_columns = df.select_dtypes(include='int').columns.tolist()
+    imputer = KNNImputer(n_neighbors=5)
+    df_imputed = pd.DataFrame(imputer.fit_transform(df), columns=df.columns)
+    df_imputed[int_columns] = df_imputed[int_columns].round(0).astype(int)
+    return df_imputed
+
+df_imputed = data_imputation(df_combined)
+print(df_imputed.isna().sum())
