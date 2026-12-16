@@ -87,7 +87,7 @@ print(df_combined.head())
 # Formule proposée par une IA (Claude), d'après la composition des protéines du sang :
 # protéines totales = albumine + globulines, donc ratio A/G = albumine / (protéines - albumine).
 # Vérifiée sur nos données et instanciée par nous meme 
-def check_bilirubin(df):
+def check_bilirubin_consistency(df):
     return df['Direct_Bilirubin'] <= df['Total_Bilirubin']
 print(check_bilirubin_consistency(df_combined).value_counts())
 
