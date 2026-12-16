@@ -84,10 +84,24 @@ print(df_combined.head())
 
 #veriication coherence des données : bilirubine directe < B totale
 #A/G=Albumine/globuline, et globuline=prot total-albumine
+# Formule proposée par une IA (Claude), d'après la composition des protéines du sang :
+# protéines totales = albumine + globulines, donc ratio A/G = albumine / (protéines - albumine).
+# Vérifiée sur nos données et instanciée par nous meme 
 def check_bilirubin(df):
     return df['Direct_Bilirubin'] <= df['Total_Bilirubin']
-#test
+print(check_bilirubin_consistency(df_combined).value_counts())
 
+def check_ag_consistency(df):
+    calculated_ag = df['Albumin'] / (df['Total_Proteins'] - df['Albumin'])
+    # tolérance de 0.1 car les ratios sont arrondis (tolérance suggérée par Claude également)
+    return (calculated_ag - df['Albumin_and_Globulin_Ratio']).abs() <= 0.1
+
+print(check_ag_consistency(df_combined).value_counts())
+#on retire les patients ayant une bili directe plu sgrande que la totale car c 'est impossible
+#on fait attention à garder les NaN car lorqu'on compare avec un NaN ca donne false
+bilirubin_ok = check_bilirubin_consistency(df_combined) | df_combined['Total_Bilirubin'].isna() | df_combined['Direct_Bilirubin'].isna()
+df_combined = df_combined[bilirubin_ok]
+print(df_combined.shape)
 
 
 
