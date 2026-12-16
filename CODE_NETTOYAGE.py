@@ -84,16 +84,13 @@ print(df_combined.head())
 
 #veriication coherence des données : bilirubine directe < B totale
 #A/G=Albumine/globuline, et globuline=prot total-albumine
-# Formule proposée par une IA (Claude), d'après la composition des protéines du sang :
-# protéines totales = albumine + globulines, donc ratio A/G = albumine / (protéines - albumine).
-# Vérifiée sur nos données et instanciée par nous meme 
 def check_bilirubin_consistency(df):
     return df['Direct_Bilirubin'] <= df['Total_Bilirubin']
 print(check_bilirubin_consistency(df_combined).value_counts())
 
 def check_ag_consistency(df):
     calculated_ag = df['Albumin'] / (df['Total_Proteins'] - df['Albumin'])
-    # tolérance de 0.1 car les ratios sont arrondis (tolérance suggérée par Claude également)
+    # tolérance de 0.1 car les ratios sont arrondis au dixieme
     return (calculated_ag - df['Albumin_and_Globulin_Ratio']).abs() <= 0.1
 
 print(check_ag_consistency(df_combined).value_counts())
@@ -127,3 +124,18 @@ def data_imputation(df):
 
 df_imputed = data_imputation(df_combined)
 print(df_imputed.isna().sum())
+
+#detection valeurs aberrantes
+def detect_outliers(df, num_std=2, threshold=1):
+    outliers = pd.DataFrame(index=df.index)
+    for col in df.select_dtypes(include=['number']).columns:
+        mean = df[col].mean()
+        std_dev = df[col].std()
+        lower_bound = mean - num_std * std_dev
+        upper_bound = mean + num_std * std_dev
+        outliers[col] = (df[col] < lower_bound) | (df[col] > upper_bound)
+
+    outliers['outlier_count'] = outliers.sum(axis=1)
+    df['is_outlier'] = outliers['outlier_count'] >= threshold
+    return df
+
