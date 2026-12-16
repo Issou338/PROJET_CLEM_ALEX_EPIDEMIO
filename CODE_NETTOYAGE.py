@@ -156,4 +156,5 @@ print(df_pos)
 
 print(pd.crosstab(df_outliers['Gender_Male'], df_outliers['Outcome']))
 
+#equilibre de classe
 
