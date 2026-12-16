@@ -139,3 +139,21 @@ def detect_outliers(df, num_std=2, threshold=1):
     df['is_outlier'] = outliers['outlier_count'] >= threshold
     return df
 
+def remove_outliers(df, threshold, num_std):
+    df_outliers = detect_outliers(df, num_std=num_std, threshold=threshold)
+    return df[df_outliers['is_outlier'] == False].drop(columns='is_outlier')
+
+# un patient est retiré si il est à + de 3 écarts-types sur au moins 3 colonnes
+df_outliers = remove_outliers(df_imputed.copy(), threshold=3, num_std=3)
+print(df_imputed.shape, df_outliers.shape)
+
+#biais de representation: repartitiond es malades selon le sexe et lage 
+print(df_outliers['Gender_Male'].value_counts())   # 1 = homme, 0 = femme
+print(df_outliers['Age'].value_counts())
+
+df_pos = df_outliers[df_outliers['Outcome'] == 1][['Gender_Male', 'Age']].value_counts()
+print(df_pos)
+
+print(pd.crosstab(df_outliers['Gender_Male'], df_outliers['Outcome']))
+
+
