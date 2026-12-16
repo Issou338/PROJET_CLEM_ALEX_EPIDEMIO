@@ -103,6 +103,8 @@ bilirubin_ok = check_bilirubin_consistency(df_combined) | df_combined['Total_Bil
 df_combined = df_combined[bilirubin_ok]
 print(df_combined.shape)
 
-
+#normalisation des données
+df_combined = pd.get_dummies(df_combined, columns=["gender"], dtype=int)
+print(df_combined.head())
 
 
