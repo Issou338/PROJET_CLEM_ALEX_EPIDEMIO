@@ -86,7 +86,7 @@ print(df_combined.head())
 #A/G=Albumine/globuline, et globuline=prot total-albumine
 def check_bilirubin(df):
     return df['Direct_Bilirubin'] <= df['Total_Bilirubin']
-
+#test
 
 
 
