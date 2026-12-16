@@ -76,8 +76,19 @@ print(df_h2.head())
 df_combined = pd.concat([df_h1, df_h2], ignore_index=True)
 print(df_combined.head())
 print(df_combined.shape)
+
 #suppr dublons
 print(df_combined.duplicated().value_counts())   # nombre de doublons avant suppression
 df_combined = df_combined.drop_duplicates()
 print(df_combined.head())
+
+#veriication coherence des données : bilirubine directe < B totale
+#A/G=Albumine/globuline, et globuline=prot total-albumine
+def check_bilirubin(df):
+    return df['Direct_Bilirubin'] <= df['Total_Bilirubin']
+
+
+
+
+
 
