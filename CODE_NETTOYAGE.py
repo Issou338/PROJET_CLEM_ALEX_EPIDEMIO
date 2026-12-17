@@ -158,3 +158,43 @@ print(pd.crosstab(df_outliers['Gender_Male'], df_outliers['Outcome']))
 
 #equilibre de classe
 
+print(df_outliers['Outcome'].value_counts())
+
+def smote(df):
+    X = df.drop('Outcome', axis=1)
+    y = df['Outcome']
+    smote = SMOTE(random_state=42)
+    X_smote, y_smote = smote.fit_resample(X, y)
+    df_smote = pd.concat([X_smote, y_smote], axis=1)
+    # smote crée des valeurs entre deux patients, donc on arrondit l'âge et le genre
+    df_smote[['Age', 'Gender_Male']] = df_smote[['Age', 'Gender_Male']].round(0).astype(int)
+    # avec le OneHot, smote peut créer des patients ni homme ni femme (0 dans les 2 colonnes),
+    # donc on recalcule Gender_Female à partir de Gender_Male
+    df_smote['Gender_Female'] = 1 - df_smote['Gender_Male']
+    return df_smote
+
+df_smote = smote(df_outliers)
+print(df_smote['Outcome'].value_counts())
+
+#Comparaison des stats avant et apres
+def compare_stats(df1, df2):
+    stats_df1 = df1.describe().transpose()
+    stats_df2 = df2.describe().transpose()
+    stats_diff = pd.DataFrame(index=stats_df1.index)
+
+    combined_mean = (stats_df1['mean'] + stats_df2['mean']) / 2
+    stats_diff['mean_relative_distance'] = (stats_df1['mean'] - combined_mean) / combined_mean
+
+    combined_std = (stats_df1['std'] + stats_df2['std']) / 2
+    stats_diff['std_relative_distance'] = (stats_df1['std'] - combined_std) / combined_std
+    return stats_diff
+
+print(compare_stats(df_combined, df_imputed))
+print(compare_stats(df_outliers, df_smote))
+# plus d'écart ici mais c'est normal car on a ajouté des patients sains qui ont des valeurs plus basses
+
+#Matrice de correlation
+plt.figure(figsize=(10, 8))
+sns.heatmap(df_smote.corr(), annot=True, fmt='.2f', cmap='coolwarm')
+plt.title('Matrice de Corrélation')
+plt.show()
