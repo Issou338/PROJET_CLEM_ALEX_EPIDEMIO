@@ -198,3 +198,19 @@ plt.figure(figsize=(10, 8))
 sns.heatmap(df_smote.corr(), annot=True, fmt='.2f', cmap='coolwarm')
 plt.title('Matrice de Corrélation')
 plt.show()
+
+#normalisation des données
+def standardisation(df):
+    scaler = StandardScaler()
+    outcome = df['Outcome']
+    features = df.drop(columns=['Outcome'])
+    features_normalized = pd.DataFrame(scaler.fit_transform(features), columns=features.columns)
+    df_standardized = pd.concat([features_normalized, outcome.reset_index(drop=True)], axis=1)
+    return df_standardized
+
+df_standardized = standardisation(df_smote)
+print(df_standardized.head())
+
+#sauvegarde du fichier nettoyé
+df_standardized.to_csv('liver_clean.csv', index=False)
+print('Fichier liver_clean.csv enregistré')
